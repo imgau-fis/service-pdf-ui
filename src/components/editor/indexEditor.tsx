@@ -17,17 +17,19 @@ import Delimiter from '@editorjs/delimiter';
 import InlineCode from '@editorjs/inline-code';
 import CodeTool from '@editorjs/code';
 import Warning from '@editorjs/warning';
+import ImageTool from '@editorjs/image';
 
 // custom tools
 import AlignText from './tools/AlignText';
 import Underline from './tools/Underline';
 import Variable from './tools/Variable';
-import Signature from './tools/Signature';
-import Layout from './tools/Layout';
+import Signature from './tools/Signature/indexSignature';
+import Layout from './tools/Layout/indexLayout';
 
 // Shared types
 export interface EditorHandle {
 	save: () => Promise<OutputData | undefined>;
+	setContents: (blocks: OutputData['blocks']) => Promise<void>;
 }
 
 export type TuneOption = 'alignText';
@@ -68,6 +70,11 @@ export const toolsConfig = {
 	table: { class: Table as any, inlineToolbar: true },
 	underline: { class: Underline, inlineToolbar: true },
 	variable: { class: Variable, inlineToolbar: true },
+	image: {
+		class: ImageTool,
+		inlineToolbar: true,
+		config: { endpoints: {} },
+	},
 	signature: { class: Signature },
 	layout: Layout,
 };
@@ -97,28 +104,49 @@ export const FormEditor = forwardRef<EditorHandle, FormEditorProps>(
 		const containerRef = useRef<HTMLDivElement>(null);
 
 		useEffect(() => {
-			if (editorRef.current || !containerRef.current) return;
+			let editor: EditorJS;
 
-			editorRef.current = new EditorJS({
-				holder: containerRef.current,
-				minHeight: 0,
-				autofocus: true,
-				placeholder,
-				data: initialData,
-				onChange: async () => {
-					if (!editorRef.current) return;
-					try {
-						const data = await editorRef.current.save();
-						onChange?.(data);
-					} catch (error) {
-						console.error(error);
-						return undefined;
-					}
-				},
-				tools: toolsConfig,
-				tunes: tunes,
-				inlineToolbar: toolBar,
-			});
+			const initEditor = async () => {
+				if (!containerRef.current) return;
+
+				if (editorRef.current) {
+					await editorRef.current.isReady;
+					await editorRef.current.destroy();
+					containerRef.current.innerHTML = '';
+				}
+
+				editor = new EditorJS({
+					holder: containerRef.current,
+					minHeight: 0,
+					autofocus: true,
+					placeholder,
+					data: initialData,
+					onChange: async () => {
+						if (!editorRef.current) return;
+						try {
+							const data = await editorRef.current.save();
+							onChange?.(data);
+						} catch (error) {
+							console.error(error);
+						}
+					},
+					tools: toolsConfig,
+					tunes: tunes,
+					inlineToolbar: toolBar,
+				});
+
+				editorRef.current = editor;
+			};
+
+			initEditor();
+
+			// optional cleanup (nếu bạn muốn reset khi unmount)
+			return () => {
+				if (editorRef.current?.destroy) {
+					editorRef.current.destroy();
+					editorRef.current = null;
+				}
+			};
 		}, [initialData, placeholder, tunes, toolBar, onChange]);
 
 		useImperativeHandle(ref, () => ({
@@ -129,6 +157,17 @@ export const FormEditor = forwardRef<EditorHandle, FormEditorProps>(
 				} catch {
 					return undefined;
 				}
+			},
+			setContents: async (blocks) => {
+				if (!editorRef.current) return;
+
+				await editorRef.current.isReady;
+
+				await editorRef.current.render({
+					time: Date.now(),
+					blocks,
+					version: '2.27.0',
+				});
 			},
 		}));
 

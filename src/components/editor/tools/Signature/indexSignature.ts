@@ -45,80 +45,11 @@ export default class SignatureAsImage implements BlockTool {
 		this.data = data || {};
 	}
 
-	// render(): HTMLElement {
-	// 	this.wrapper = document.createElement('div');
-
-	// 	const button = document.createElement('button');
-	// 	button.innerText = this.data.url ? 'Chỉnh sửa chữ ký' : 'Thêm chữ ký';
-	// 	button.onclick = () => this.openModal();
-
-	// 	this.wrapper.appendChild(button);
-
-	// 	if (this.api?.readOnly?.isEnabled && this.data?.url) {
-	// 		const img = document.createElement('img');
-	// 		img.src = this.data.url;
-	// 		img.style.maxWidth = '100%';
-	// 		img.style.border = '1px solid #ccc';
-	// 		this.wrapper.appendChild(img);
-	// 		return this.wrapper;
-	// 	}
-
-	// 	// Gắn lại ảnh chữ ký nếu có
-	// 	if (this.data?.url) {
-	// 		const img = document.createElement('img');
-	// 		img.src = this.data.url;
-	// 		img.style.maxWidth = '200px';
-	// 		img.style.marginTop = '10px';
-	// 		this.wrapper.appendChild(img);
-	// 	}
-	// 	console.log('🔍 signature readOnly?', this.api.readOnly?.isEnabled);
-	// 	console.log('📦 signature data:', this.data);
-
-	// 	return this.wrapper;
-	// }
-
-	// private redraw() {
-	// 	this.wrapper.innerHTML = '';
-	// 	if (this.data.url) {
-	// 		// Nếu đã có chữ ký, hiển thị ảnh + nút Edit
-	// 		const img = document.createElement('img');
-	// 		img.src = this.data.url;
-	// 		img.classList.add('signature-image');
-	// 		this.wrapper.appendChild(img);
-
-	// 		this.wrapper.dataset.signatureUrl = this.data.url || '';
-	// 		this.wrapper.appendChild(
-	// 			this.createButton('Edit Signature', 'btn-edit', () => this.openModal()),
-	// 		);
-	// 	} else {
-	// 		// Chưa có chữ ký, hiển thị nút Add
-	// 		this.wrapper.appendChild(
-	// 			this.createButton('Add Signature', 'btn-add', () => this.openModal()),
-	// 		);
-	// 	}
-	// }
-
 	render(): HTMLElement {
 		this.wrapper = document.createElement('div');
 		this.wrapper.className = 'signature-block';
 
-		console.log('✅ render url =', this.data.url?.slice(0, 40));
-
-		// Nếu có ảnh
-		if (this.data?.url) {
-			const img = document.createElement('img');
-			img.src = this.data.url;
-			img.style.maxWidth = '100%';
-			img.onload = () => console.log('✅ Image loaded OK');
-			img.onerror = (e) => console.error('❌ Image load failed', e);
-			this.wrapper.appendChild(img);
-		}
-
-		const button = document.createElement('button');
-		button.innerText = this.data?.url ? 'Cập nhật chữ ký' : 'Thêm chữ ký';
-		button.onclick = () => this.openModal();
-		this.wrapper.appendChild(button);
-
+		this.redraw();
 		return this.wrapper;
 	}
 
@@ -155,10 +86,7 @@ export default class SignatureAsImage implements BlockTool {
 				this.data.url = this.pad.toDataURL();
 			}
 			document.body.removeChild(overlay);
-			// 🔁 cập nhật lại UI
-			const newWrapper = this.render();
-			this.wrapper.replaceWith(newWrapper);
-			this.wrapper = newWrapper;
+			this.redraw();
 		};
 
 		const btnClear = document.createElement('button');
@@ -178,12 +106,43 @@ export default class SignatureAsImage implements BlockTool {
 		document.body.appendChild(overlay);
 	}
 
+	private redraw() {
+		this.wrapper.innerHTML = '';
+		if (this.data.url) {
+			const img = document.createElement('img');
+			img.src = this.data.url;
+			img.classList.add('signature-image');
+			this.wrapper.appendChild(img);
+
+			this.wrapper.dataset.signatureUrl = this.data.url || '';
+			this.wrapper.appendChild(
+				this.createButton('Edit Signature', 'btn-edit', () => this.openModal()),
+			);
+		} else {
+			this.wrapper.appendChild(
+				this.createButton('Add Signature', 'btn-add', () => this.openModal()),
+			);
+		}
+	}
+
 	save(): { url?: string } {
-		console.log('📦 save() called, returning url:', this.data.url?.slice(0, 40));
 		return this.data?.url ? { url: this.data.url } : {};
 	}
 
 	validate(data: { url?: string }): boolean {
 		return !data.url || typeof data.url === 'string';
+	}
+
+	private createButton(
+		text: string,
+		className: string,
+		onClick: () => void,
+	): HTMLButtonElement {
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.textContent = text;
+		btn.classList.add('signature-btn', className);
+		btn.addEventListener('click', onClick);
+		return btn;
 	}
 }

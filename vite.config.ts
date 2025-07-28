@@ -9,6 +9,7 @@ export default function ({ mode }) {
 
 	return defineConfig({
 		base: '/',
+		publicDir: 'public',
 		plugins: [react(), tailwindcss()],
 		resolve: {
 			alias: {

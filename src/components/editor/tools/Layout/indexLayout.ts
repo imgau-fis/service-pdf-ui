@@ -12,8 +12,8 @@ import Header from '@editorjs/header';
 // Custom tools
 import Underline from '../Underline';
 import Variable from '../Variable';
-import Signature from '../Signature';
-import { InlineToolBarDefault } from '../..';
+import Signature from '../Signature/indexSignature';
+import { InlineToolBarDefault } from '../../indexEditor';
 
 /** Interface cho dữ liệu Column */
 interface ColumnData {

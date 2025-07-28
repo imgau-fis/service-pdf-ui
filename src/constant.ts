@@ -441,6 +441,19 @@ export const DATA = {
 			},
 		},
 		{
+			id: 'hZAjSnqYMX',
+			type: 'image',
+			data: {
+				file: {
+					url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFYqoKTu_o3Zns2yExbst2Co84Gpc2Q1RJbA&s',
+				},
+				withBorder: false,
+				withBackground: false,
+				stretched: true,
+				caption: 'CodeX Code Camp 2019',
+			},
+		},
+		{
 			id: 'FlLfp66GYM',
 			type: 'layout',
 			data: {
@@ -495,7 +508,6 @@ export const DATA = {
 						],
 					},
 				],
-				version: '2.31.0-rc.7',
 			},
 			tunes: {
 				alignText: {
@@ -504,5 +516,4 @@ export const DATA = {
 			},
 		},
 	],
-	version: '2.31.0-rc.7',
 };
